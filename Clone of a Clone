@@ -1,0 +1,133 @@
+//Clone of a Clone
+//Alexander w kazantzis
+//12-1-26
+
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <cstring>
+
+//class person has name, height, and age
+//a person can be cloned by a copy constructor or copy assignment
+//a clone should keep track of their copy depth, everytime a clone is cloned, the copy depth should increase by 1
+//however each time you clone a person, there is a chance they come out wrong based on their copy depth, the higher the copy depth, the more likely they are to come out wrong
+//if a clone comes out wrong, they should have a random name, height, and age
+class Person{
+    char* name;
+    int height;
+    int age;
+    int copyDepth;
+    public:
+        Person(const char* n, int h, int a) : name(strdup(n)), height(h), age(a), copyDepth(0) {}
+        Person(const Person& other) : name(strdup(other.name)), height(other.height), age(other.age), copyDepth(other.copyDepth + 1) {}
+        Person& operator=(const Person& other) {
+            if (this != &other) {
+                char* newName = strdup(other.name);
+                free(name);
+                name = newName;
+                height = other.height;
+                age = other.age;
+                copyDepth = other.copyDepth + 1;
+            }
+            return *this;
+        }
+        Person clone() {
+            Person Newclone(*this);
+            Newclone.mutate();
+            return Newclone;
+        }
+        //mutation chance based on copy depth, if copy depth is 0, there is a 0% chance of mutation, if copy depth is 1, there is a 10% chance of mutation, if copy depth is 2, there is a 20% chance of mutation, if copy depth is 3, there is a 30% chance of mutation, if copy depth is 4, there is a 40% chance of mutation, if copy depth is 5, there is a 50% chance of mutation, if copy depth is 6, there is a 60% chance of mutation, if copy depth is 7, there is a 70% chance of mutation, if copy depth is 8, there is a 80% chance of mutation, if copy depth is 9, there is a 90% chance of mutation, if copy depth is 10 or more, there is a 100% chance of mutation
+        void mutate() {
+            int mutationChance = copyDepth * 10;
+            if (mutationChance > 100) {
+                mutationChance = 100;
+            }
+            int randomValue = rand() % 100;
+            if (randomValue < mutationChance) {
+                // Mutate the person's attributes
+                
+                const char* names[] = {
+                    "Bob", "Charlie", "David", "Eve",
+                    "Frank", "George", "Henry", "Jack"
+                };
+
+                int randomName = rand() % 8;
+
+                free(name);
+                name = strdup(names[randomName]);
+                height = rand() % 200 + 50; // Random height between 50 and 250
+                age = rand() % 100; // Random age between 0 and 99
+            }
+        }
+        // Mutating methods to set name, height, and age
+        void setName(const char* n) {
+            char* newName = strdup(n);
+            free(name);
+            name = newName;
+        }
+        void setHeight(int h) {
+            height = h;
+        }
+        void setAge(int a) {
+            age = a;
+        }
+    ~Person() {
+        free(name);
+    }
+    
+    const char* getName() const {
+    return name;
+    }
+
+    int getHeight() const {
+        return height;
+    }
+
+    int getAge() const {
+        return age;
+    }
+
+    int getCopyDepth() const {
+        return copyDepth;
+    }
+};
+
+int main() {
+    srand(static_cast<unsigned int>(time(0)));
+
+    Person p1("Alice", 170, 25);
+
+    Person p2 = p1.clone();
+    Person p3 = p2.clone();
+    Person p4 = p3.clone();
+    Person p5 = p4.clone();
+    Person p6 = p5.clone();
+    std::cout << "Cloning p1...\n";
+    std::cout << p2.getName() << " "
+              << p2.getHeight() << " "
+              << p2.getAge()
+              << " Copy Depth: " << p2.getCopyDepth() << "\n";
+
+    std::cout << "Cloning p2...\n";
+    std::cout << p3.getName() << " "
+              << p3.getHeight() << " "
+              << p3.getAge()
+              << " Copy Depth: " << p3.getCopyDepth() << "\n";
+
+    std::cout << "Cloning p3...\n";
+    std::cout << p4.getName() << " "
+              << p4.getHeight() << " "
+              << p4.getAge()
+              << " Copy Depth: " << p4.getCopyDepth() << "\n";
+    std::cout << "Cloning p4...\n";
+    std::cout << p5.getName() << " "
+              << p5.getHeight() << " "
+              << p5.getAge()
+              << " Copy Depth: " << p5.getCopyDepth() << "\n";
+    std::cout << "Cloning p5...\n";
+    std::cout << p6.getName() << " "
+              << p6.getHeight() << " "
+              << p6.getAge()
+              << " Copy Depth: " << p6.getCopyDepth() << "\n";
+    return 0;
+}
